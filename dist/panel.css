@@ -188,3 +188,81 @@ html[data-theme] .desk #earnings-refresh{min-height:44px}
 
 .desk .quote-search .quote-card{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--input);margin-top:14px}.desk .quote-card :is(h3,p,input){flex:1 1 100%;min-width:0}.desk .quote-card button+button{background:var(--surface);border:1px solid var(--line);color:var(--ink)}.desk .quote-card .button{white-space:normal;line-height:1.35}.desk .header .header-tools{flex:none}.desk .header .seller-earnings{min-width:0}.desk .header .seller-workbar{min-width:0}@media(min-width:901px) and (max-width:1200px){.desk .header .earnings-aside p{display:none}.desk .header .seller-workbar{gap:8px}.desk .header .seller-earnings{width:315px}.desk .header .earnings-main strong{font-size:20px}}
 .desk #notice.search-notice:not(.error){display:none}
+
+/* Identidad y controles de sesión */
+.desk .header .seller-earnings{margin:0 0 0 auto}
+.desk .header .seller-panel :is(.pit-select,select,label span){display:none!important}
+.desk .header .seller-panel{width:auto;min-width:96px;max-width:160px}
+.desk .header .seller-panel label,.desk .header .presence-panel label{display:block;line-height:18px;margin:0;font-size:13px;font-weight:500;color:var(--subtle)}
+.desk #signed-seller{display:flex;align-items:center;min-height:46px;font-size:17px;overflow-wrap:anywhere}
+.desk .header .presence-panel>div:first-child{display:grid;gap:3px;min-width:155px}
+.desk .header .presence-panel{align-items:end}
+.desk .header .presence-panel>div:nth-child(2){align-items:center;min-height:46px}
+.desk .header #theme-toggle{height:46px;white-space:nowrap;padding-inline:14px}
+@media(min-width:901px){
+.desk .header .header-tools{margin:21px 0 0;padding:0}
+.desk .header .seller-workbar{align-items:start;gap:clamp(14px,2vw,40px)}
+.desk .header .header-inner{justify-content:flex-start}
+}
+@media(min-width:901px) and (max-width:1130px){
+html[data-theme] .desk .header-inner{gap:12px;padding-inline:14px}
+.desk .header .seller-earnings{width:285px;grid-template-columns:1fr auto;padding-inline:10px;gap:6px}
+.desk .header .earnings-icon{display:none}
+.desk .header .seller-panel{min-width:75px}
+.desk .header .presence-panel>div:nth-child(2){max-width:65px}
+}
+@media(max-width:900px){
+.desk .header .seller-workbar{grid-template-columns:minmax(75px,1fr) minmax(0,2fr);gap:6px}
+.desk .header .presence-panel>div:first-child{min-width:0}
+.desk .header .seller-panel{min-width:0}
+}
+html[data-theme] .desk .workspace #open-multiple-sale{background:#e61034;color:white;border:0;min-height:52px;padding-inline:18px;font-size:15px;font-weight:650}
+html[data-theme] .desk .workspace #open-multiple-sale:hover{background:#c40d2b}
+
+/* Cotización y acciones */
+.desk .workspace :is(.calculator,.result){scroll-margin-top:10px}
+.desk #edit-part{margin-left:auto;background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 12px;font-size:13px;letter-spacing:0;text-transform:none}
+.desk .result:has(#result-data:not([hidden])) :is(.result-top,.exchange){margin:0 0 10px;padding-bottom:4px}
+.desk .result:has(#result-data:not([hidden])) .result-footer{display:none}
+.desk .result #result-data:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:0;padding:0}
+.desk #result-data>*{grid-column:1/-1;margin:0;min-width:0}
+.desk #result-data .discount-field{padding:0;border:none}
+.desk #result-data .total{font-size:clamp(28px,2.4vw,38px);line-height:1.08}
+.desk #result-data .total-caption{margin-top:-6px}
+.desk #result-data #result-product{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.desk #result-data dl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 0}
+.desk #result-data dl div{display:grid;gap:4px;padding:0;border:none}
+.desk #result-data dl :is(dt,dd){font-size:13px;margin:0;text-align:left}
+.desk #result-data .image-terms{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;padding:0}
+.desk #result-data .image-terms p{grid-column:1/-1;margin:0}
+.desk #result-data .image-terms label{grid-row:2;margin:0}
+.desk #result-data .image-terms input{min-width:0;margin:0;height:44px}
+.desk #result-data :is(#sale-status,#image-status):empty{display:none}
+.desk #result-data button{margin:0;min-height:46px;padding:10px 12px;font-size:14px}
+@media(min-width:540px){
+.desk #result-data #quotation-image{grid-column:1}
+.desk #result-data #create-sale{grid-column:2}
+.desk #result-data :is(#image-status,#sale-status){order:1}
+.desk #result-data #new{order:2}
+}
+.desk .result #result-data .image-terms{padding:12px;gap:6px 10px}
+.desk .result #result-data .payment-currency-choice{display:flex;flex-wrap:wrap;align-items:center;padding:10px;gap:8px;margin:0}
+.desk .result #result-data .payment-currency-choice small{margin:0}
+.desk .result #result-data dl{margin:0;padding:10px 0}
+.desk .result #result-data dl div{padding:0}
+.desk .result #result-data #new{background:var(--input);border:1px solid var(--line);color:var(--ink)}
+@media(min-width:1260px),(min-width:620px) and (max-width:900px){
+.desk #result-data .discount-field{grid-column:1;grid-row:1/4}
+.desk #result-data :is(.result-label,#total,.total-caption){grid-column:2}
+.desk #result-data #total{font-size:clamp(23px,1.9vw,34px)}
+.desk #result-data .total-caption{font-size:12px}
+}
+@media(max-width:420px){
+.desk #result-data dl :is(dt,dd){font-size:12px}
+.desk #result-data .image-terms label{font-size:12px}
+.desk #result-data .image-terms input{padding-inline:7px}
+.desk .result-top{gap:6px}
+.desk #edit-part{font-size:12px;padding-inline:8px}
+}
+.desk .result #result-data #return-part,.desk .result #result-data #new{order:2;grid-column:auto;border-radius:12px;background:var(--input);border:1px solid var(--line);color:var(--ink);font-size:13px;cursor:pointer}
+@media(max-width:375px){.desk .result #result-data :is(#return-part,#new){padding-inline:4px;font-size:12px}}

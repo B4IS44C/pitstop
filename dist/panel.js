@@ -15,7 +15,7 @@ sidebar.innerHTML='<button id="fold" aria-label="Plegar menú">'+svg('fold')+'<s
 bar.closest('header').after(sidebar)
 bar.insertAdjacentHTML('afterbegin','<button id="mobile-menu" aria-controls="rail" aria-expanded="false" aria-label="Menú">'+svg('menu')+'</button>')
 bar.insertBefore(get('.seller-workbar'),get('.header-tools'))
-bar.insertBefore(earn,get('.seller-workbar'))
+bar.append(earn)
 const heading=get('.page-heading')
 heading.innerHTML='<h1></h1>'
 get('.calculator').append(get('.multi-entry'))
@@ -50,3 +50,50 @@ show('calc')
 document.body.classList.add('desk')
 new ResizeObserver(()=>document.body.style.setProperty('--header-height',get('.header').offsetHeight+'px')).observe(get('.header'))
 el('quote-results').addEventListener('click',e=>{if(e.target.closest('button')&&!el('result-data').hidden)show('calc')})
+
+// Keep the existing seller field for calculations and presence.
+const login=el('calculator-login'), seller=el('seller')
+const badge=document.createElement('strong')
+badge.id='signed-seller'
+get('.seller-panel').append(badge)
+function syncIdentity(){
+ const actor=login.querySelector('select')
+ if(!actor)return
+ let saved=''
+ try{saved=localStorage.getItem('calculatorAccess-actor')}catch{}
+ if(saved&&Array.from(actor.options).some(o=>o.value===saved)){
+   actor.value=saved
+   actor.disabled=true
+ }
+ if(!login.hidden||!actor.value)return
+ badge.textContent=actor.value
+ try{localStorage.setItem('pitstop-seller',JSON.stringify({name:actor.value}))}catch{}
+ if(seller.value!==actor.value&&Array.from(seller.options).some(o=>o.value===actor.value)){
+   seller.value=actor.value
+   seller.dispatchEvent(new Event('change',{bubbles:true}))
+ }
+}
+new MutationObserver(syncIdentity).observe(login,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
+new MutationObserver(syncIdentity).observe(seller,{childList:true})
+syncIdentity()
+
+const result=el('result-data')
+function jumpTo(node){
+ node.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+get('.result-top').insertAdjacentHTML('beforeend','<button type="button" id="edit-part" hidden>Editar datos ↑</button>')
+el('edit-part').onclick=()=>jumpTo(get('.calculator'))
+let visible=false
+new MutationObserver(()=>{
+ el('edit-part').hidden=result.hidden
+ if(!result.hidden&&!visible)requestAnimationFrame(()=>{
+   if(!result.hidden&&!get('.workspace').hidden&&el('new').getBoundingClientRect().bottom>innerHeight){
+     const panel=get('.result')
+     jumpTo(panel.offsetHeight>innerHeight-10?get('.discount-field'):panel)
+   }
+ })
+ visible=!result.hidden
+}).observe(result,{attributes:true,attributeFilter:['hidden']})
+el('new').addEventListener('click',()=>jumpTo(get('.calculator')))
+el('new').insertAdjacentHTML('beforebegin','<button type="button" id="return-part">Editar datos ↑</button>')
+el('return-part').onclick=el('edit-part').onclick
