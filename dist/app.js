@@ -1360,7 +1360,13 @@ function notice(message, error = false) {
   $("notice").textContent = message;
   $("notice").classList.toggle("error", error);
 }
-function clearResult() {
+function copyMode(active){
+  for(const id of ['discount','create-sale','quotation-image'])$(id).disabled=active
+  $('copy-hint').hidden=!active
+}
+function clearResult(){
+  copyMode(false)
+
   closeImage();
   lastResult = void 0;
   $("sale-status").textContent = "";
@@ -1372,7 +1378,9 @@ function currencyChanged() {
   if (lastResult) renderResult(lastResult);
 }
 $("currency").addEventListener("change", currencyChanged);
-function renderResult(item) {
+function renderResult(item){
+  copyMode(!!item.copyPreview)
+
   lastResult = item;
   $("discount").value = String(item.discountPercent ?? 0);
   $("result-empty").hidden = true;
@@ -1838,8 +1846,31 @@ showTheme();
    notice(saved?.message||'',!!saved?.error)
    draw()
  }
- function busy(){return quoteBusy||saleBusy||$('fields').disabled||$('quotation-image').disabled}
+ function busy(){return quoteBusy||saleBusy||$('fields').disabled||($('quotation-image').disabled&&!lastResult?.copyPreview)}
+ $('result-data').insertAdjacentHTML('afterbegin','<p id="copy-hint" hidden>Vista previa de la copia. Pulsa «Calcular repuesto» para crear una cotización independiente antes de aplicar descuentos, generar la imagen o vender.</p>')
+ const menu=document.createElement('button')
+ menu.type='button'
+ menu.id='duplicate-tab'
+ menu.hidden=true
+ document.body.append(menu)
+ let source
+ function dismiss(){menu.hidden=true;source=null}
+ function showMenu(tab,x,y){
+   source=tab
+   menu.disabled=tabs.length>=5||busy()
+   menu.textContent=tabs.length>=5?'Duplicar · Máximo 5': 'Duplicar'
+   menu.hidden=false
+   menu.style.left=Math.max(6,Math.min(x,innerWidth-menu.offsetWidth-6))+'px'
+   menu.style.top=Math.max(6,Math.min(y,innerHeight-menu.offsetHeight-6))+'px'
+   menu.focus({preventScroll:true})
+ }
+ menu.onclick=()=>{if(source)addTab(source)}
+ document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))dismiss()},true)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab')dismiss()})
+ window.addEventListener('wheel',dismiss,{passive:true})
+ window.addEventListener('resize',dismiss)
  function draw(){
+   dismiss()
    list.replaceChildren()
    for(const tab of tabs){
      const group=document.createElement('div'),pick=document.createElement('button')
@@ -1847,7 +1878,18 @@ showTheme();
      pick.type='button'
      pick.textContent='Calculadora '+tab.id
      pick.setAttribute('aria-pressed',String(tab===current))
-     pick.onclick=()=>{if(!busy())activate(tab)}
+     let timer
+     pick.oncontextmenu=e=>{
+       e.preventDefault()
+       clearTimeout(timer)
+       const r=pick.getBoundingClientRect()
+       showMenu(tab,e.clientX||r.left,e.clientY||r.bottom)
+     }
+     pick.onpointerdown=e=>{
+       if(e.pointerType==='touch')timer=setTimeout(()=>showMenu(tab,e.clientX,e.clientY),550)
+     }
+     pick.onpointerup=pick.onpointercancel=pick.onpointerleave=()=>clearTimeout(timer)
+     pick.onclick=()=>{if(menu.hidden&&!busy())activate(tab)}
      group.append(pick)
      if(tabs.length>1){
        const close=document.createElement('button')
@@ -1869,12 +1911,25 @@ showTheme();
    const active=list.querySelector('.selected')
    list.scrollLeft=Math.max(0,active.offsetLeft-(list.clientWidth-active.offsetWidth)/2)
  }
- plus.onclick=()=>{
+ plus.onclick=()=>addTab()
+ function addTab(original){
    if(busy()||tabs.length>=5)return
    let id=1
    while(tabs.some(tab=>tab.id===id))id++
    const tab={id}
-   tabs.push(tab)
+   if(original){
+     const state=structuredClone(original===current?snapshot():original.state)
+     delete state.requestId
+     delete state.pendingPayload
+     if(state.item){
+       state.item.copyPreview=true
+       delete state.item.calculationId
+     }
+     state.message=''
+     state.error=false
+     tab.state=state
+     tabs.splice(tabs.indexOf(original)+1,0,tab)
+   }else tabs.push(tab)
    activate(tab)
  }
  draw()
