@@ -18,7 +18,22 @@ bar.insertBefore(get('.seller-workbar'),get('.header-tools'))
 bar.append(earn)
 const heading=get('.page-heading')
 heading.innerHTML='<h1></h1>'
-get('.calculator').append(get('.multi-entry'))
+const multi=el('open-multiple-sale')
+multi.className='shipping-launch'
+multi.title='Generar venta múltiple'
+multi.setAttribute('aria-label',multi.title)
+multi.setAttribute('aria-haspopup','dialog')
+multi.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11M7 14h6m-3-3v6"/></svg><span>Múltiple</span>'
+get('.quote-header-actions').append(multi)
+get('.multi-entry').remove()
+const dialog=get('.multi-dialog')
+const choices=document.createElement('section')
+choices.className='multi-choices'
+const search=dialog.querySelector('[data-search]')
+search.before(choices)
+choices.append(search,dialog.querySelector(':scope > label'),dialog.querySelector('[data-list]'),dialog.querySelector('[data-more]'),dialog.querySelector('[data-totals]'))
+dialog.querySelector('[data-fields]').insertAdjacentHTML('afterbegin','<h3>Pago y entrega</h3>')
+
 main.prepend(heading)
 heading.after(el('notice'))
 const notify=el('presence-notifications')
@@ -30,7 +45,7 @@ function show(key){
  closeMenu()
  const search=key==='sale'||key==='quote'
  get('.workspace').hidden=key!=='calc'
- get('.multi-entry').hidden=key!=='calc'
+
  el('notice').classList.toggle('search-notice',search)
  recovery.hidden=!search
  recovery.open=search
