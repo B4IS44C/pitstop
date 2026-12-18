@@ -266,3 +266,22 @@ html[data-theme] .desk .workspace #open-multiple-sale:hover{background:#c40d2b}
 }
 .desk .result #result-data #return-part,.desk .result #result-data #new{order:2;grid-column:auto;border-radius:12px;background:var(--input);border:1px solid var(--line);color:var(--ink);font-size:13px;cursor:pointer}
 @media(max-width:375px){.desk .result #result-data :is(#return-part,#new){padding-inline:4px;font-size:12px}}
+
+@media(min-width:901px){
+.desk .header .seller-workbar .seller-panel{width:auto!important;min-width:0!important;max-width:145px}
+html[data-theme] .desk .header .seller-workbar{gap:18px!important}
+}
+.desk .workspace .calc-tabs{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:-5px}
+.calc-tabs>div{position:relative;display:flex;overflow-x:auto;scrollbar-width:thin;gap:6px;min-width:0}
+.calc-tabs>div>div{display:flex;flex:none;background:color-mix(in srgb,var(--red) 10%,var(--surface));border:1px solid #df18394d;border-radius:13px 13px 5px 5px;color:var(--ink);overflow:hidden}
+.calc-tabs>div>.selected,.desk .calc-tabs>button{background:#db1032;color:white;border-color:transparent}
+html[data-theme] .desk .calc-tabs>div button{color:inherit;background:transparent;border:none;border-radius:0;padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.desk .calc-tabs button{cursor:pointer;min-height:44px}
+html[data-theme] .desk .calc-tabs>div button+button{padding:0;width:40px;font-size:21px;font-weight:400}
+html[data-theme] .desk .calc-tabs>div button:hover{background:#85858530}
+.desk .calc-tabs>button{flex:none;width:44px;font-size:24px;border-radius:12px;padding:0}
+.desk .calc-tabs>button:disabled{opacity:.4;cursor:default}
+.desk .calc-tabs button:focus-visible{outline-offset:-4px}
+.desk main .workspace{grid-template-rows:auto auto}
+@media(max-width:900px){.desk main .workspace{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.desk .header .seller-workbar{align-items:start}.desk .header .seller-workbar .seller-panel{align-self:start}}

@@ -1791,3 +1791,91 @@ themeButton.addEventListener("click", () => {
   showTheme();
 });
 showTheme();
+
+;
+// Each tab owns its draft, calculation and retry identity. Never resubmit on switch.
+{
+ const workspace=document.querySelector('.workspace')
+ const strip=document.createElement('div')
+ strip.className='calc-tabs'
+ strip.setAttribute('role','group')
+ strip.setAttribute('aria-label','Calculadoras abiertas')
+ workspace.prepend(strip)
+ const list=document.createElement('div')
+ const plus=document.createElement('button')
+ plus.type='button'
+ plus.textContent='+'
+ plus.setAttribute('aria-label','Agregar calculadora')
+ strip.append(list,plus)
+ const keys=['quote-phone','product-url','product-url-2','product','cost','weight','shipping-origin','currency','exchange-rate','image-arrival','image-warranty']
+ function snapshot(){
+   return {values:keys.map(id=>$(id).value),paid:$('quote-paid-usd').checked,second:!$('second-product-link').hidden,
+     item:lastResult,requestId,pendingPayload,message:$('notice').textContent,error:$('notice').classList.contains('error')}
+ }
+ const tabs=[{id:1}]
+ let current=tabs[0]
+ function activate(next){
+   if(next===current)return
+   current.state=snapshot()
+   current=next
+   resetCalculation()
+   $('image-status').textContent=''
+   const saved=next.state
+   if(saved){
+     keys.forEach((id,i)=>$(id).value=saved.values[i])
+     $('quote-paid-usd').checked=saved.paid
+     $('second-product-link').hidden=!saved.second
+     $('add-product-link').hidden=saved.second
+     $('add-product-link').setAttribute('aria-expanded',String(saved.second))
+     requestId=saved.requestId
+     pendingPayload=saved.pendingPayload
+   }else{
+     $('shipping-origin').value='USA'
+     for(const id of ['image-arrival','image-warranty'])$(id).value=$(id).defaultValue
+   }
+   $('shipping-origin').dispatchEvent(new Event('change',{bubbles:true}))
+   if(saved?.item)renderResult(saved.item)
+   notice(saved?.message||'',!!saved?.error)
+   draw()
+ }
+ function busy(){return quoteBusy||saleBusy||$('fields').disabled||$('quotation-image').disabled}
+ function draw(){
+   list.replaceChildren()
+   for(const tab of tabs){
+     const group=document.createElement('div'),pick=document.createElement('button')
+     group.classList.toggle('selected',tab===current)
+     pick.type='button'
+     pick.textContent='Calculadora '+tab.id
+     pick.setAttribute('aria-pressed',String(tab===current))
+     pick.onclick=()=>{if(!busy())activate(tab)}
+     group.append(pick)
+     if(tabs.length>1){
+       const close=document.createElement('button')
+       close.type='button'
+       close.textContent='×'
+       close.setAttribute('aria-label','Cerrar calculadora '+tab.id)
+       close.onclick=()=>{
+         if(busy())return
+         const index=tabs.indexOf(tab)
+         tabs.splice(index,1)
+         if(tab===current)activate(tabs[index]||tabs[index-1])
+         else draw()
+       }
+       group.append(close)
+     }
+     list.append(group)
+   }
+   plus.disabled=tabs.length>=5
+   const active=list.querySelector('.selected')
+   list.scrollLeft=Math.max(0,active.offsetLeft-(list.clientWidth-active.offsetWidth)/2)
+ }
+ plus.onclick=()=>{
+   if(busy()||tabs.length>=5)return
+   let id=1
+   while(tabs.some(tab=>tab.id===id))id++
+   const tab={id}
+   tabs.push(tab)
+   activate(tab)
+ }
+ draw()
+}
