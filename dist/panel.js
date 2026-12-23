@@ -74,13 +74,8 @@ get('.seller-panel').append(badge)
 function syncIdentity(){
  const actor=login.querySelector('select')
  if(!actor)return
- let saved=''
- try{saved=localStorage.getItem('calculatorAccess-actor')}catch{}
- if(saved&&Array.from(actor.options).some(o=>o.value===saved)){
-   actor.value=saved
-   actor.disabled=true
- }
- if(!login.hidden||!actor.value)return
+ if(!login.hidden){actor.disabled=false;return}
+ if(!actor.value)return
  badge.textContent=actor.value
  try{localStorage.setItem('pitstop-seller',JSON.stringify({name:actor.value}))}catch{}
  if(seller.value!==actor.value&&Array.from(seller.options).some(o=>o.value===actor.value)){

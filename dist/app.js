@@ -73,6 +73,11 @@ async function unlockCalculator(call, auth, sdk, { endpoint = "calculatorAccess"
     password.focus();
   };
   const accept = (data) => {
+    if(data.actor){
+      if(expires && document.getElementById("seller").value!==data.actor){location.reload();return}
+      actor.value=data.actor
+      try{localStorage.setItem(endpoint+"-actor",data.actor);localStorage.setItem("pitstop-seller",JSON.stringify({name:data.actor}))}catch{}
+    }
     expires = Date.now() + data.expiresAt - data.serverNow;
     panel.hidden = true;
     document.documentElement.classList.remove("calculator-locked");
